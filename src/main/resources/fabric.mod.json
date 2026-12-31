@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "obsidian-theme",
+  "version": "${version}",
+  "name": "Obsidian Theme",
+  "description": "Dark panel theme for Meteor Client.",
+  "authors": ["me"],
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["dev.obsidian.ObsidianAddon"]
+  },
+  "mixins": ["obsidian-theme.mixins.json"],
+  "depends": {
+    "java": ">=21",
+    "minecraft": "${mc_version}",
+    "meteor-client": "*"
+  }
+}
