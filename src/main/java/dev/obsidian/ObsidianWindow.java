@@ -24,10 +24,22 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
         return new Header(icon);
     }
 
+    // Zusätzlicher Abstand rechts neben jedem Fenster
+    private double gap() {
+        return theme.scale(10);
+    }
+
+    @Override
+    protected void onCalculateSize() {
+        super.onCalculateSize();
+        width += gap();
+        widthRemove = gap(); // Kopfzeile und Liste bleiben schmaler
+    }
+
     @Override
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         if (expanded || animProgress > 0) {
-            renderer.quad(x, y + header.height, width, height - header.height, theme().backgroundColor.get());
+            renderer.quad(x, y + header.height, width - gap(), height - header.height, theme().backgroundColor.get());
         }
     }
 
@@ -37,8 +49,9 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
         }
 
         @Override
-        protected void onCalculateWidgetPositions() {
-            super.onCalculateWidgetPositions();
+        public void calculateWidgetPositions() {
+            // Erst danach ausrichten: die inneren Listen positionieren sich zuletzt
+            super.calculateWidgetPositions();
             alignTitle(this);
         }
 
