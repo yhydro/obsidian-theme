@@ -6,11 +6,10 @@ import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 
-/** Flacher, abgerundeter Button. */
+/** Flacher, abgerundeter Button. Farben leiten sich vom Hintergrund des Themes ab. (WButton kennt keinen Disabled-Zustand.) */
 public class ObsidianButton extends WButton implements MeteorWidget {
-    private static final Color IDLE = new Color(44, 44, 55);
-    private static final Color HOVER = new Color(62, 62, 78);
-
+    private final Color idle = new Color();
+    private final Color hovered = new Color();
     private final Color background = new Color();
     private double hover;
 
@@ -22,8 +21,12 @@ public class ObsidianButton extends WButton implements MeteorWidget {
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         hover = Draw.approach(hover, mouseOver, delta * 8);
 
+        Color bg = theme().backgroundColor.get();
+        Draw.solid(idle, bg, 0.10);
+        Draw.solid(hovered, bg, 0.20);
+
         Draw.rounded(renderer, x, y, width, height, theme.scale(5),
-            pressed ? theme().accentColor.get() : Draw.mix(background, IDLE, HOVER, hover));
+            pressed ? theme().accentColor.get() : Draw.mix(background, idle, hovered, Draw.ease(hover)));
 
         if (text != null) {
             renderer.text(text, x + width / 2 - textWidth / 2, y + pad(), theme().textColor.get(), false);

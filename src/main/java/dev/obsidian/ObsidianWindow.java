@@ -13,7 +13,7 @@ import java.util.Locale;
 
 /** Dunkles Panel mit linksbündigem Titel. */
 public class ObsidianWindow extends WWindow implements MeteorWidget {
-    private static final Color HEADER = new Color(29, 29, 37, 245);
+    private final Color headerColor = new Color();
 
     public ObsidianWindow(WWidget icon, String title) {
         super(icon, title.toUpperCase(Locale.ROOT));
@@ -81,7 +81,12 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
         @Override
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
             // Eingeklappt ist die Kopfzeile auch unten rund
-            Draw.rounded(renderer, x, y, width, height, radius(), true, !expanded && animProgress == 0, HEADER);
+            // Kopfzeile: etwas heller als der Fensterhintergrund, leicht deckender
+            Color bg = theme().backgroundColor.get();
+            Draw.shade(headerColor, bg, 0.05);
+            headerColor.a = Math.min(255, bg.a + 10);
+
+            Draw.rounded(renderer, x, y, width, height, radius(), true, !expanded && animProgress == 0, headerColor);
         }
     }
 }

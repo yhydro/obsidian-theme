@@ -14,15 +14,14 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 /** Modulzeile: Name links, Schalter rechts, blauer Balken wenn aktiv. */
 public class ObsidianModule extends WPressable implements MeteorWidget {
-    private static final Color TRACK = new Color(52, 52, 62);
-    private static final Color KNOB_OFF = new Color(130, 130, 140);
-
     private final Module module;
     private final String title;
 
     private final Color rowColor = new Color();
     private final Color textColor = new Color();
     private final Color knobColor = new Color();
+    private final Color trackColor = new Color();
+    private final Color knobOff = new Color();
     private double activeProgress;
     private double hoverProgress;
 
@@ -53,14 +52,20 @@ public class ObsidianModule extends WPressable implements MeteorWidget {
         hoverProgress = Draw.approach(hoverProgress, mouseOver, delta * 8);
         double t = Draw.ease(activeProgress);
 
-        // Hintergrund blendet bei Hover und Aktivierung weich ein
-        double strength = Math.max(t, hoverProgress);
-        if (strength > 0) {
-            Color base = hoverProgress > 0 ? theme().backgroundColor.get(pressed, true) : theme().moduleBackground.get();
-            rowColor.r = base.r;
-            rowColor.g = base.g;
-            rowColor.b = base.b;
-            rowColor.a = (int) (base.a * strength);
+        // Hintergrund: aktive Farbe und Hover-Farbe werden über hoverProgress ineinander überblendet.
+        // Ohne Aktivierung blendet nur die Hover-Farbe ein, ohne Hover nur die aktive Farbe.
+        double hp = Draw.ease(hoverProgress);
+        if (t > 0 || hp > 0) {
+            Color active = theme().moduleBackground.get();
+            Color hovered = theme().backgroundColor.get(pressed, true);
+
+            double toActive = t * (1 - hp);
+            double activeAlpha = active.a * t;
+
+            rowColor.r = (int) Draw.lerp(hovered.r, active.r, toActive);
+            rowColor.g = (int) Draw.lerp(hovered.g, active.g, toActive);
+            rowColor.b = (int) Draw.lerp(hovered.b, active.b, toActive);
+            rowColor.a = (int) Draw.lerp(activeAlpha, hovered.a, hp);
             renderer.quad(this, rowColor);
         }
 
@@ -73,7 +78,10 @@ public class ObsidianModule extends WPressable implements MeteorWidget {
         double h = theme.textHeight() * 0.7;
         double w = theme.textHeight() * 1.3;
 
+        Draw.solid(trackColor, theme().backgroundColor.get(), 0.18);
+        Draw.shade(knobOff, theme().textColor.get(), -0.45);
+
         Draw.toggle(renderer, x + width - w - theme.scale(8), y + (height - h) / 2, w, h, t,
-            TRACK, Draw.mix(knobColor, KNOB_OFF, theme().accentColor.get(), t));
+            trackColor, Draw.mix(knobColor, knobOff, theme().accentColor.get(), t));
     }
 }

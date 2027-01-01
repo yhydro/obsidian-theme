@@ -3,10 +3,17 @@ package dev.obsidian;
 import dev.obsidian.mixin.GuiThemeAccessor;
 import meteordevelopment.meteorclient.gui.renderer.packer.GuiTexture;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
+import meteordevelopment.meteorclient.gui.utils.CharFilter;
+import meteordevelopment.meteorclient.gui.widgets.WHorizontalSeparator;
+import meteordevelopment.meteorclient.gui.widgets.WTopBar;
+import meteordevelopment.meteorclient.gui.widgets.WVerticalSeparator;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
+import meteordevelopment.meteorclient.gui.widgets.containers.WSection;
+import meteordevelopment.meteorclient.gui.widgets.containers.WView;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 import meteordevelopment.meteorclient.gui.widgets.input.WDropdown;
 import meteordevelopment.meteorclient.gui.widgets.input.WSlider;
+import meteordevelopment.meteorclient.gui.widgets.input.WTextBox;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WCheckbox;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WTriangle;
@@ -14,7 +21,11 @@ import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 
-/** Erbt vom Meteor-Theme und ersetzt nur Fenster, Module und den Einklapp-Button. */
+/**
+ * Erbt vom Meteor-Theme und ersetzt Fenster, Module, Buttons, Checkboxen, Slider, Dropdowns, Textfelder,
+ * Separatoren (inkl. Abschnitts-Überschriften), Scroll-Ansicht und Top-Bar. Labels, Tooltips, Plus/Minus,
+ * Favoriten-Stern und Account-Widgets bleiben bewusst Meteor-Standard.
+ */
 public class ObsidianTheme extends MeteorGuiTheme {
     public ObsidianTheme() {
         // Eigener Name, sonst würde das Standard-Theme überschrieben
@@ -74,5 +85,37 @@ public class ObsidianTheme extends MeteorGuiTheme {
     @Override
     public WTriangle triangle() {
         return w(new ObsidianCollapseButton());
+    }
+
+    // Zahlen- und Suchfelder (WIntEdit, WDoubleEdit, ...) erzeugen ihr Feld ebenfalls hierüber
+    @Override
+    public WTextBox textBox(String text, String placeholder, CharFilter filter, Class<? extends WTextBox.Renderer> renderer) {
+        return w(new ObsidianTextBox(text, placeholder, filter, renderer));
+    }
+
+    // Laeuft auch fuer Abschnitts-Ueberschriften, weil ObsidianSection darauf aufbaut
+    @Override
+    public WHorizontalSeparator horizontalSeparator(String text) {
+        return w(new ObsidianHorizontalSeparator(text));
+    }
+
+    @Override
+    public WVerticalSeparator verticalSeparator() {
+        return w(new ObsidianVerticalSeparator());
+    }
+
+    @Override
+    public WSection section(String title, boolean expanded, WWidget headerWidget) {
+        return w(new ObsidianSection(title, expanded, headerWidget));
+    }
+
+    @Override
+    public WView view() {
+        return w(new ObsidianView());
+    }
+
+    @Override
+    public WTopBar topBar() {
+        return w(new ObsidianTopBar());
     }
 }
