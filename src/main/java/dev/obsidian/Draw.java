@@ -51,18 +51,45 @@ final class Draw {
     }
 
     /**
-     * Schalter, progress läuft von 0 (aus) bis 1 (an). Der Knopf sitzt mit kleinem Innenabstand im Track,
-     * damit dessen Rand sichtbar bleibt.
+     * Kapsel-Schalter: progress = 0 (OFF, Knopf eindeutig links) bis 1 (ON, Knopf eindeutig rechts).
+     * Ca. 2 px Innenabstand rund um den Knopf, bei kleiner Track-Höhe sauber geclampt.
      */
     static void toggle(GuiRenderer renderer, double x, double y, double w, double h, double progress,
+                       Color track, Color trackBorder, Color knob) {
+        double p = Math.clamp(progress, 0.0, 1.0);
+        double width = Math.max(w, h);
+        double radius = h / 2.0;
+
+        if (trackBorder != null) {
+            double bw = Math.max(1.0, Math.round(h * 0.08));
+            outlined(renderer, x, y, width, h, radius, bw, trackBorder, track);
+        } else {
+            rounded(renderer, x, y, width, h, radius, track);
+        }
+
+        double maxInset = Math.max(0.5, h * 0.25);
+        double inset = Math.clamp(Math.round(h * 0.17), Math.min(1.0, maxInset), maxInset);
+        double size = Math.max(2.0, h - inset * 2.0);
+
+        double leftX = x + inset;
+        double rightX = Math.max(leftX, x + width - inset - size);
+        double knobX = lerp(leftX, rightX, p);
+
+        renderer.quad(knobX, y + (h - size) / 2.0, size, size, GuiRenderer.CIRCLE, knob);
+    }
+
+    static void toggle(GuiRenderer renderer, double x, double y, double w, double h, double progress,
                        Color track, Color knob) {
-        rounded(renderer, x, y, w, h, h / 2, track);
+        toggle(renderer, x, y, w, h, progress, track, null, knob);
+    }
 
-        double maxInset = h * 0.3;
-        double inset = Math.clamp(h * 0.2, Math.min(1, maxInset), maxInset);
-        double size = h - inset * 2;
-
-        renderer.quad(x + inset + (w - h) * progress, y + inset, size, size, GuiRenderer.CIRCLE, knob);
+    /** Gedämpfter Akzentton für den eingeschalteten Schalter-Track (~#2C5170 bei Standard-Cyan). */
+    static Color toggleTrackOn(Color out, Color background, Color accent) {
+        out.r = (int) Math.clamp(background.r * 0.45 + accent.r * 0.38, 0, 255);
+        out.g = (int) Math.clamp(background.g * 0.45 + accent.g * 0.38, 0, 255);
+        out.b = (int) Math.clamp(background.b * 0.45 + accent.b * 0.38, 0, 255);
+        out.a = 255;
+        return out;
     }
 
     /** Bewegt value gleichmäßig Richtung 0 oder 1. */

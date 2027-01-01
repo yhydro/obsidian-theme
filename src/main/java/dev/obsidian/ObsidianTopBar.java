@@ -124,12 +124,12 @@ public class ObsidianTopBar extends WTopBar implements MeteorWidget {
             // Schmaler Indikator unten
             if (a > 0) {
                 double lineHeight = Math.max(1, Math.round(theme.scale(2)));
-                double lineWidth = Math.min(hw, textWidth * 0.6 * a);
+                double lineWidth = Math.min(hw, textWidth * 0.5 * a);
                 indicator.r = accent.r;
                 indicator.g = accent.g;
                 indicator.b = accent.b;
                 indicator.a = (int) (accent.a * a);
-                Draw.rounded(renderer, x + (width - lineWidth) / 2, y + height - inset - lineHeight - 1,
+                Draw.rounded(renderer, x + (width - lineWidth) / 2, y + height - inset - lineHeight - theme.scale(2.5),
                     lineWidth, lineHeight, lineHeight / 2, indicator);
             }
         }

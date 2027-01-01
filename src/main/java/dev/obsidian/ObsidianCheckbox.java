@@ -5,13 +5,17 @@ import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WCheckbox;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 
-/** Ja/Nein-Einstellungen als gleitender Schalter mit Hover- und Pressed-Zustand. */
+/** Ja/Nein-Einstellungen als Kapsel-Schalter: OFF = Knopf links, ON = stahlblauer Track mit weißem Knopf rechts. */
 public class ObsidianCheckbox extends WCheckbox implements MeteorWidget {
-    private final Color trackIdle = new Color();
-    private final Color trackHover = new Color();
-    private final Color trackPressed = new Color();
+    private final Color trackOff = new Color();
+    private final Color trackOn = new Color();
+    private final Color trackBase = new Color();
     private final Color track = new Color();
+    private final Color borderOff = new Color();
+    private final Color borderOn = new Color();
+    private final Color border = new Color();
     private final Color knobOff = new Color();
+    private final Color knobOn = new Color();
     private final Color knob = new Color();
     private double progress;
     private double hover;
@@ -21,9 +25,17 @@ public class ObsidianCheckbox extends WCheckbox implements MeteorWidget {
         progress = checked ? 1 : 0;
     }
 
+    private double toggleHeight() {
+        return Math.max(6, Math.round(theme.textHeight() * 0.86));
+    }
+
+    private double toggleWidth() {
+        return Math.round(toggleHeight() * 1.95);
+    }
+
     @Override
     protected void onCalculateSize() {
-        width = pad() + theme.textHeight() * 1.6 + pad();
+        width = pad() + toggleWidth() + pad();
         height = pad() + theme.textHeight() + pad();
     }
 
@@ -32,19 +44,32 @@ public class ObsidianCheckbox extends WCheckbox implements MeteorWidget {
         progress = Draw.approach(progress, checked, delta * 7);
         hover = Draw.approach(hover, mouseOver, delta * 8);
         double t = Draw.ease(progress);
+        double hp = Draw.ease(hover);
 
         Color bg = theme().backgroundColor.get();
-        Draw.solid(trackIdle, bg, 0.16);
-        Draw.solid(trackHover, bg, 0.26);
-        Draw.solid(trackPressed, bg, 0.34);
-        Draw.shade(knobOff, theme().textColor.get(), -0.45);
+        Color text = theme().textColor.get();
+        Color active = theme().checkboxColor.get();
 
-        Color trackColor = pressed ? trackPressed : Draw.mix(track, trackIdle, trackHover, Draw.ease(hover));
+        // OFF: dunkler Kapsel-Track (~#303036) mit dezentem Rahmen, grauer Knopf links (~#6E7075)
+        // ON: gedämpft stahlblauer Track (~#2C5170), weißer Knopf rechts (#FFFFFF)
+        Draw.solid(trackOff, bg, 0.095);
+        Draw.toggleTrackOn(trackOn, bg, active);
+        Draw.mix(trackBase, trackOff, trackOn, t);
 
-        double w = theme.textHeight() * 1.6;
-        double h = theme.textHeight() * 0.85;
+        double lift = (pressed ? 0.12 : 0.0) + 0.06 * hp;
+        Draw.solid(track, trackBase, lift);
 
-        Draw.toggle(renderer, x + (width - w) / 2, y + (height - h) / 2, w, h, t,
-            trackColor, Draw.mix(knob, knobOff, theme().checkboxColor.get(), t));
+        Draw.solid(borderOff, bg, 0.145 + 0.06 * hp);
+        Draw.solid(borderOn, trackOn, 0.14 + 0.06 * hp);
+        Draw.mix(border, borderOff, borderOn, t);
+
+        Draw.solid(knobOff, text, -0.53);
+        Draw.solid(knobOn, text, 0.92);
+        Draw.mix(knob, knobOff, knobOn, t);
+
+        double h = toggleHeight();
+        double w = toggleWidth();
+
+        Draw.toggle(renderer, x + (width - w) / 2.0, y + (height - h) / 2.0, w, h, t, track, border, knob);
     }
 }

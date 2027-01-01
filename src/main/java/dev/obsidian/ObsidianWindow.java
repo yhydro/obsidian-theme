@@ -2,30 +2,38 @@ package dev.obsidian;
 
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
-import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.WLabel;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
-import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 
 import java.util.Locale;
 
-/** Dunkles Panel mit linksbündigem Titel. */
+/** Dunkles Panel ohne Kategorie-Icons mit zentriertem, fettem Mint-Cyan-Titel. */
 public class ObsidianWindow extends WWindow implements MeteorWidget {
     private final Color headerColor = new Color();
+    private final Color headerLine = new Color();
+    private final Color boldPassColor = new Color();
 
     public ObsidianWindow(WWidget icon, String title) {
-        super(icon, title.toUpperCase(Locale.ROOT));
+        // Keine Kategorie-Icons im Header; Titel einheitlich in Großbuchstaben
+        super(null, title.toUpperCase(Locale.ROOT));
+    }
+
+    @Override
+    public void init() {
+        // Verhindert, dass ModulesScreen vor super.init() Minecraft-Item-Icons in den Header einhängt
+        beforeHeaderInit = null;
+        super.init();
     }
 
     @Override
     protected WHeader header(WWidget icon) {
-        return new Header(icon);
+        return new Header();
     }
 
     private double radius() {
-        return theme.scale(7);
+        return theme.scale(5);
     }
 
     // Zusätzlicher Abstand rechts neben jedem Fenster
@@ -38,7 +46,10 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
         super.onCalculateSize();
         width += gap();
         widthRemove = gap(); // Kopfzeile und Liste bleiben schmaler
-        height += radius(); // Platz für die runde Unterkante
+
+        // Unten ~4 px Innenabstand garantieren, damit die letzte Modulzeile nicht an die runde Außenkante stößt
+        double minBottomPad = Math.max(0, 4.0 - Math.min(4.0, padding));
+        height += theme.scale(minBottomPad);
     }
 
     @Override
@@ -50,43 +61,49 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
     }
 
     private class Header extends WHeader {
-        Header(WWidget icon) {
-            super(icon);
+        Header() {
+            super(null);
         }
 
         @Override
-        public void calculateWidgetPositions() {
-            // Erst danach ausrichten: die inneren Listen positionieren sich zuletzt
-            super.calculateWidgetPositions();
-            alignTitle(this);
-        }
+        protected void renderWidget(WWidget widget, GuiRenderer renderer, double mouseX, double mouseY, double delta) {
+            if (widget instanceof WLabel label) {
+                String text = label.get();
+                if (!text.isEmpty()) {
+                    // Einheitlich zentrierter, fetter Titel in Mint-Cyan (titleTextColor) für alle Fenster inkl. SEARCH
+                    Color titleCol = theme().titleTextColor.get();
+                    double boldOffset = Math.max(0.5, theme.scale(0.6));
+                    double lx = x + (width - label.width - boldOffset) / 2.0;
+                    double ly = y + (height - label.height) / 2.0;
 
-        // Titel direkt hinter das Icon (bzw. an den linken Rand) schieben
-        private void alignTitle(WContainer container) {
-            double next = container.x + theme.scale(6);
+                    renderer.text(text, lx, ly, titleCol, true);
 
-            for (Cell<?> cell : container.cells) {
-                WWidget widget = cell.widget();
-
-                if (widget instanceof WLabel) {
-                    widget.move(next - widget.x, 0);
-                } else if (widget instanceof WContainer child) {
-                    alignTitle(child);
-                } else {
-                    next = widget.x + widget.width + theme.scale(4);
+                    boldPassColor.set(titleCol);
+                    if (titleCol.a < 245) boldPassColor.a = titleCol.a / 2;
+                    renderer.text(text, lx + boldOffset, ly, boldPassColor, true);
                 }
+                return;
             }
+
+            super.renderWidget(widget, renderer, mouseX, mouseY, delta);
         }
 
         @Override
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
-            // Eingeklappt ist die Kopfzeile auch unten rund
-            // Kopfzeile: etwas heller als der Fensterhintergrund, leicht deckender
             Color bg = theme().backgroundColor.get();
-            Draw.shade(headerColor, bg, 0.05);
-            headerColor.a = Math.min(255, bg.a + 10);
 
-            Draw.rounded(renderer, x, y, width, height, radius(), true, !expanded && animProgress == 0, headerColor);
+            // Kopfzeile etwas tiefer/dunkler als der Zeilenbereich, wie in der Vorlage
+            Draw.shade(headerColor, bg, -0.28);
+            headerColor.a = Math.min(255, bg.a + 7);
+
+            boolean closed = !expanded && animProgress == 0;
+            Draw.rounded(renderer, x, y, width, height, radius(), true, closed, headerColor);
+
+            if (!closed) {
+                Draw.solid(headerLine, bg, 0.05);
+                double lineH = Math.max(1.0, Math.round(theme.scale(1)));
+                renderer.quad(x, y + height - lineH, width, lineH, headerLine);
+            }
         }
     }
 }
