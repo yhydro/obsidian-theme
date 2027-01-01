@@ -1,9 +1,14 @@
 package dev.obsidian;
 
 import dev.obsidian.mixin.GuiThemeAccessor;
+import meteordevelopment.meteorclient.gui.renderer.packer.GuiTexture;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
+import meteordevelopment.meteorclient.gui.widgets.input.WDropdown;
+import meteordevelopment.meteorclient.gui.widgets.input.WSlider;
+import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
+import meteordevelopment.meteorclient.gui.widgets.pressable.WCheckbox;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WTriangle;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.systems.modules.Module;
@@ -44,6 +49,26 @@ public class ObsidianTheme extends MeteorGuiTheme {
     @Override
     public WWidget module(Module module, String title) {
         return w(new ObsidianModule(module, title));
+    }
+
+    @Override
+    public WCheckbox checkbox(boolean checked) {
+        return w(new ObsidianCheckbox(checked));
+    }
+
+    @Override
+    public WSlider slider(double value, double min, double max) {
+        return w(new ObsidianSlider(value, min, max));
+    }
+
+    @Override
+    public <T> WDropdown<T> dropdown(T[] values, T value) {
+        return w(new ObsidianDropdown<>(values, value));
+    }
+
+    @Override
+    protected WButton button(String text, GuiTexture texture) {
+        return w(new ObsidianButton(text, texture));
     }
 
     @Override

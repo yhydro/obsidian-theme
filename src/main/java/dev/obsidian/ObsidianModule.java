@@ -20,10 +20,17 @@ public class ObsidianModule extends WPressable implements MeteorWidget {
     private final Module module;
     private final String title;
 
+    private final Color rowColor = new Color();
+    private final Color textColor = new Color();
+    private final Color knobColor = new Color();
+    private double activeProgress;
+    private double hoverProgress;
+
     public ObsidianModule(Module module, String title) {
         this.module = module;
         this.title = title.toUpperCase(Locale.ROOT);
         this.tooltip = module.description;
+        this.activeProgress = module.isActive() ? 1 : 0;
     }
 
     @Override
@@ -42,27 +49,31 @@ public class ObsidianModule extends WPressable implements MeteorWidget {
 
     @Override
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
-        boolean active = module.isActive();
+        activeProgress = Draw.approach(activeProgress, module.isActive(), delta * 7);
+        hoverProgress = Draw.approach(hoverProgress, mouseOver, delta * 8);
+        double t = Draw.ease(activeProgress);
 
-        if (mouseOver) renderer.quad(this, theme().backgroundColor.get(pressed, true));
-        else if (active) renderer.quad(this, theme().moduleBackground.get());
+        // Hintergrund blendet bei Hover und Aktivierung weich ein
+        double strength = Math.max(t, hoverProgress);
+        if (strength > 0) {
+            Color base = hoverProgress > 0 ? theme().backgroundColor.get(pressed, true) : theme().moduleBackground.get();
+            rowColor.r = base.r;
+            rowColor.g = base.g;
+            rowColor.b = base.b;
+            rowColor.a = (int) (base.a * strength);
+            renderer.quad(this, rowColor);
+        }
 
-        if (active) renderer.quad(x, y, theme.scale(3), height, theme().accentColor.get());
+        // Balken wächst aus der Mitte
+        if (t > 0) renderer.quad(x, y + height * (1 - t) / 2, theme.scale(3), height * t, theme().accentColor.get());
 
         renderer.text(title, x + theme.scale(8), y + (height - theme.textHeight()) / 2,
-            active ? theme().titleTextColor.get() : theme().textColor.get(), false);
+            Draw.mix(textColor, theme().textColor.get(), theme().titleTextColor.get(), t), false);
 
-        // Schalter: abgerundete Leiste mit runder Kugel
         double h = theme.textHeight() * 0.7;
         double w = theme.textHeight() * 1.3;
-        double tx = x + width - w - theme.scale(8);
-        double ty = y + (height - h) / 2;
 
-        renderer.quad(tx, ty, h, h, GuiRenderer.CIRCLE, TRACK);
-        renderer.quad(tx + w - h, ty, h, h, GuiRenderer.CIRCLE, TRACK);
-        renderer.quad(tx + h / 2, ty, w - h, h, TRACK);
-
-        renderer.quad(active ? tx + w - h : tx, ty, h, h, GuiRenderer.CIRCLE,
-            active ? theme().accentColor.get() : KNOB_OFF);
+        Draw.toggle(renderer, x + width - w - theme.scale(8), y + (height - h) / 2, w, h, t,
+            TRACK, Draw.mix(knobColor, KNOB_OFF, theme().accentColor.get(), t));
     }
 }

@@ -24,6 +24,10 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
         return new Header(icon);
     }
 
+    private double radius() {
+        return theme.scale(7);
+    }
+
     // Zusätzlicher Abstand rechts neben jedem Fenster
     private double gap() {
         return theme.scale(10);
@@ -34,12 +38,14 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
         super.onCalculateSize();
         width += gap();
         widthRemove = gap(); // Kopfzeile und Liste bleiben schmaler
+        height += radius(); // Platz für die runde Unterkante
     }
 
     @Override
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         if (expanded || animProgress > 0) {
-            renderer.quad(x, y + header.height, width - gap(), height - header.height, theme().backgroundColor.get());
+            Draw.rounded(renderer, x, y + header.height, width - gap(), height - header.height, radius(),
+                false, true, theme().backgroundColor.get());
         }
     }
 
@@ -74,7 +80,8 @@ public class ObsidianWindow extends WWindow implements MeteorWidget {
 
         @Override
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
-            renderer.quad(this, HEADER);
+            // Eingeklappt ist die Kopfzeile auch unten rund
+            Draw.rounded(renderer, x, y, width, height, radius(), true, !expanded && animProgress == 0, HEADER);
         }
     }
 }
